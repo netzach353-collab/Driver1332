@@ -98,17 +98,57 @@ button:hover{
 
 <div class="card">
 
-<label for="passengers">בחר מספר נוסעים</label>
+<label for="rides">מספר נסיעות</label>
+<select id="rides">
+    <option value="">בחר...</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+    <option value="9">9</option>
+    <option value="10">10</option>
+</select>
 
+<label for="passengers">מספר נוסעים</label>
 <select id="passengers">
     <option value="">בחר...</option>
-    <option value="1">1 נוסע</option>
-    <option value="2">2 נוסעים</option>
-    <option value="3">3 נוסעים</option>
-    <option value="4">4 נוסעים</option>
-    <option value="5">5 נוסעים</option>
-    <option value="6">6 נוסעים</option>
-    <option value="7">7 נוסעים</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+</select>
+    
+<label for="money">בחר סכום</label>
+
+<select id="money">
+    <option value="">בחר...</option>
+    <option value="5">₪5</option>
+    <option value="10">₪10</option>
+    <option value="15">₪15</option>
+    <option value="20">₪20</option>
+    <option value="25">₪25</option>
+    <option value="30">₪30</option>
+    <option value="35">₪35</option>
+    <option value="40">₪40</option>
+    <option value="45">₪45</option>
+    <option value="50">₪50</option>
+    <option value="55">₪55</option>
+    <option value="60">₪60</option>
+    <option value="65">₪65</option>
+    <option value="70">₪70</option>
+    <option value="75">₪75</option>
+    <option value="80">₪80</option>
+    <option value="85">₪85</option>
+    <option value="90">₪90</option>
+    <option value="95">₪95</option>
+    <option value="100">₪100</option>
 </select>
 
 <button onclick="saveRide()">
@@ -122,11 +162,9 @@ button:hover{
 <div>סה"כ נסיעות:
 <b id="ridesCount">0</b>
 </div>
-
 <div>סה"כ נוסעים:
 <b id="passengersCount">0</b>
 </div>
-
 <div>סה"כ הכנסות:
 <b id="moneyTotal">₪0</b>
 </div>
@@ -147,31 +185,37 @@ function getRides(){
 
 function saveRide(){
 
-    const passengers=parseInt(document.getElementById("passengers").value);
+const rideCount = parseInt(document.getElementById("rides").value);
+    const passengers = parseInt(document.getElementById("passengers").value);
+const money = parseInt(document.getElementById("money").value);
 
-    if(!passengers||passengers<1){
-        alert("הכנס מספר נוסעים");
+if(!rideCount || !passengers || !money){
+    alert("בחר את כל הנתונים");
+    return;
+}
+    if(!money){
+        alert("בחר סכום");
         return;
     }
 
-    const now=new Date();
+    const now = new Date();
 
-    const ride={
-        id:Date.now(),
+    const ride = {
+        id: Date.now(),
 
-        passengers:passengers,
+        rides: rideCount,
+passengers: passengers,
+money: money,
 
-        money:passengers*5,
+        date: now.toLocaleDateString("he-IL"),
 
-        date:now.toLocaleDateString("he-IL"),
-
-        time:now.toLocaleTimeString("he-IL",{
+        time: now.toLocaleTimeString("he-IL",{
             hour:"2-digit",
             minute:"2-digit"
         })
     };
 
-    const rides=getRides();
+    const rides = getRides();
 
     rides.unshift(ride);
 
@@ -180,8 +224,9 @@ function saveRide(){
         JSON.stringify(rides)
     );
 
-    document.getElementById("passengers").value="";
-
+    document.getElementById("rides").value="";
+document.getElementById("passengers").value="";
+document.getElementById("money").value="";
     render();
 
 }
@@ -202,28 +247,28 @@ function deleteRide(id){
 }
 
 function render(){
+let totalRides = 0;
+let totalPassengers = 0;
 
-    const rides=getRides();
+    const rides = getRides();
 
-    let html="";
+    let html = "";
 
-    let totalPassengers=0;
-
-    let totalMoney=0;
+    let totalMoney = 0;
 
     rides.forEach(r=>{
+        totalRides += r.rides;
+totalPassengers += r.passengers;
+totalMoney += r.money;
 
-        totalPassengers+=r.passengers;
+        
 
-        totalMoney+=r.money;
-
-        html+=`
+        html += `
         <div class="ride">
 
-        <b>${r.passengers} נוסעים</b><br>
-
-        הכנסה:
-        ₪${r.money}<br>
+      <b>${r.rides} נסיעות</b><br>
+נוסעים: ${r.passengers}<br>
+הכנסה: ₪${r.money}<br>
 
         ${r.date}
         |
@@ -240,14 +285,9 @@ function render(){
 
     });
 
-    document.getElementById("rides").innerHTML=html;
-
-    document.getElementById("ridesCount").textContent=rides.length;
-
-    document.getElementById("passengersCount").textContent=totalPassengers;
-
-    document.getElementById("moneyTotal").textContent="₪"+totalMoney;
-
+    document.getElementById("ridesCount").textContent = totalRides;
+document.getElementById("passengersCount").textContent = totalPassengers;
+document.getElementById("moneyTotal").textContent = "₪" + totalMoney;
 }
 
 render();
